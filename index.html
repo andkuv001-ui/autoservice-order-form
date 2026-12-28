@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Учёт автосервиса</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#2a3a50;--text:#edf3fb;--muted:#a9b8cb;--accent:#56c2a5}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#1d3550 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:980px;margin:auto;padding:28px 16px 52px}.top{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:20px}h1{font-size:clamp(26px,5vw,38px);line-height:1.1;margin:0;letter-spacing:-.04em}.sub{color:var(--muted);margin:8px 0 0}.badge{border:1px solid #2a665d;background:#14332f;color:#a6f2dd;padding:7px 11px;border-radius:20px;font-size:12px;white-space:nowrap}.tabs{display:flex;gap:8px;margin:18px 0}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:11px 16px;border-radius:12px;font:inherit;font-weight:650;cursor:pointer}.tab.active{background:#1c3c3a;border-color:#388576;color:#c5fff0}.card{background:linear-gradient(145deg,rgba(24,38,58,.97),rgba(17,29,45,.97));border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 12px 30px #0002}.card h2{font-size:19px;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;color:#c5d2e2;font-size:13px;font-weight:600;margin:0 0 6px}input,textarea,select{width:100%;border:1px solid #34465d;background:#0d1726;color:var(--text);border-radius:10px;padding:12px 13px;font:inherit;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #56c2a51c}textarea{min-height:84px;resize:vertical}input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}.checkline{display:flex;align-items:center;gap:10px;margin:0 0 16px}.checkline label{margin:0;font-size:14px}.hint{color:var(--muted);font-size:12px;margin-top:5px}.summary{background:#0b1523;border:1px solid #2d4157;padding:15px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:90px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.metric{border:1px solid var(--line);background:#101b2b;border-radius:12px;padding:12px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:18px;margin-top:4px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:#08241e;font:inherit;font-weight:750;cursor:pointer}.btn.secondary{background:#24354a;color:var(--text);border:1px solid #3a4d64}.btn.danger{background:#40252b;color:#ffc1c1;border:1px solid #713c44}.btn.small{padding:7px 10px;font-size:13px}.expense-row{display:grid;grid-template-columns:150px 1fr auto;gap:8px;margin-bottom:8px}.cash-row{display:grid;grid-template-columns:1fr 160px auto;gap:8px;margin-bottom:8px}.section-note{color:var(--muted);font-size:13px;margin:-10px 0 16px}.hidden{display:none!important}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e8fff8;color:#06352c;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:0 8px 24px #0005;z-index:9}.red{color:#ff8c8c}.positive{color:#8ce7c9}.divider{height:1px;background:var(--line);margin:19px 0}
+    @media(max-width:620px){main{padding:20px 12px 36px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:16px;border-radius:14px}.metrics{grid-template-columns:1fr}.top{align-items:start;flex-direction:column}.expense-row{grid-template-columns:1fr 1fr}.expense-row .description{grid-column:1/2}.cash-row{grid-template-columns:1fr 105px}.cash-row button{grid-column:1/-1;justify-self:start}.tabs{display:grid;grid-template-columns:1fr 1fr}.tab{padding:10px 8px;font-size:14px}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top"><div><h1>Учёт автосервиса</h1><p class="sub">Форма заказа и дневная касса</p></div><div class="badge">Локальная версия · данные остаются в браузере</div></header>
+  <nav class="tabs"><button class="tab active" data-view="order">Заказ</button><button class="tab" data-view="cash">Касса</button></nav>
+
+  <section id="orderView">
+    <div class="card">
+      <h2>Отчёт по заказу</h2>
+      <div class="checkline"><input id="isFlush" type="checkbox"><label for="isFlush">Это промывка (специальный расчёт расхода)</label></div>
+      <div class="grid">
+        <div class="field"><label for="serviceDate">Дата</label><input id="serviceDate" type="date"></div>
+        <div class="field"><label for="vehicle">Марка и модель авто</label><input id="vehicle" placeholder="Например, Шкода"></div>
+        <div class="field"><label for="customer">Клиент / примечание (необязательно)</label><input id="customer" placeholder="Например, Вася"></div>
+        <div class="field"><label for="payment">Где деньги</label><select id="payment"><option>наличка</option><option>бн рс</option><option>карта</option><option>бартер</option></select></div>
+        <div class="field full"><label for="works">Работы</label><textarea id="works" placeholder="Замена ступицы"></textarea></div>
+        <div class="field"><label for="total">Общая сумма заказа, ₽</label><input id="total" type="number" min="0" step="1" inputmode="numeric" placeholder="26000"></div>
+        <div class="field ordinary-only"><label for="workAmount">Стоимость работ для расчёта зарплаты, ₽</label><input id="workAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="12000"><div class="hint">В примере: зарплата 6 000 при ставке 50% означает работы на 12 000 ₽.</div></div>
+        <div class="field"><label for="masterSelect">Мастер</label><select id="masterSelect"><option>Егор</option><option>Андрей С</option><option>Андрей К</option><option>Паша</option><option value="custom">Другое имя…</option></select><input id="masterCustom" class="hidden" type="text" placeholder="Введите имя мастера" style="margin-top:8px"></div>
+        <div class="field ordinary-only"><label for="masterPercent">Доля мастера от работ, %</label><input id="masterPercent" type="number" min="0" max="100" step="0.1" value="50"></div>
+        <div class="field"><label>Выдача зарплаты</label><label class="checkline"><input id="salaryPaid" type="checkbox"><span>Зарплата выдана (поставить ✅ в отчёте)</span></label></div>
+        <div class="field ordinary-only"><label for="partsProfit">Заработок с запчастей, ₽</label><input id="partsProfit" type="number" min="0" step="1" value="0" readonly><div class="hint">Рассчитывается автоматически: общая сумма − 2 × ЗП − расходы.</div></div>
+        <div class="field flush-only hidden"><label for="filterCount">Промывочные фильтры, шт. (200 ₽ за штуку)</label><input id="filterCount" type="number" min="0" step="1" value="0"></div>
+        <div class="field flush-only hidden"><label>Прочие расходы на промывку</label><input value="200 ₽ (фиксировано)" disabled></div>
+      </div>
+      <div class="divider"></div>
+      <div id="ordinaryExpenses" class="ordinary-only">
+        <label>Расходы по заказу</label><div class="section-note">Введите сумму и описание расхода. Если расходов несколько — добавьте следующую строку.</div>
+        <div id="expenseRows"></div><button class="btn secondary small" id="addExpense" type="button">＋ Добавить расход</button>
+      </div>
+      <div class="flush-only hidden" id="flushExpenses"><label>Дополнительные расходы (необязательно)</label><div class="section-note">Кроме фильтров и фиксированных 200 ₽ прочих расходов можно добавить дополнительные позиции.</div><div id="flushExpenseRows"></div><button class="btn secondary small" id="addFlushExpense" type="button">＋ Добавить расход</button></div>
+    </div>
+    <div class="card"><h2>Расчёт и готовый текст</h2><div class="metrics"><div class="metric"><span>Расходы</span><strong id="orderExpenseMetric">0 ₽</strong></div><div class="metric"><span>Зарплата</span><strong id="salaryMetric">0 ₽</strong></div><div class="metric"><span>Сервис чистыми</span><strong id="cleanMetric">0 ₽</strong></div></div><div class="summary" id="orderPreview"></div><div class="actions"><button class="btn" id="copyOrder">Скопировать отчёт</button><button class="btn secondary" id="saveOrder">Сохранить в этом браузере</button><button class="btn danger" id="clearOrder">Очистить форму</button></div><p class="hint">Публикация в Telegram и общая синхронизация между устройствами будут подключены отдельным этапом. Сейчас сохранение локальное для этого браузера.</p></div>
+  </section>
+
+  <section id="cashView" class="hidden">
+    <div class="card"><h2>Дневная касса</h2><div class="grid"><div class="field"><label for="cashDate">Дата кассы</label><input id="cashDate" type="date"></div><div class="field"><label for="openingBalance">Остаток кассы на начало периода, ₽</label><input id="openingBalance" type="number" min="0" step="1" value="0"></div></div><div class="divider"></div><label>Приход (каждая сумма отдельной строкой)</label><div id="incomeRows"></div><button class="btn secondary small" id="addIncome" type="button">＋ Добавить приход</button><div class="divider"></div><label>Расход (сумма и назначение)</label><div id="cashExpenseRows"></div><button class="btn secondary small" id="addCashExpense" type="button">＋ Добавить расход</button><div class="metrics"><div class="metric"><span>Приход всего</span><strong id="incomeTotal">0 ₽</strong></div><div class="metric"><span>Расход всего</span><strong id="cashExpenseTotal">0 ₽</strong></div><div class="metric"><span>Остаток на конец</span><strong id="closingBalance">0 ₽</strong></div></div><div class="summary" id="cashPreview"></div><div class="actions"><button class="btn" id="copyCash">Скопировать кассу</button><button class="btn secondary" id="saveCash">Сохранить кассу локально</button><button class="btn danger" id="clearCash">Очистить строки</button></div><p class="hint">Формула: остаток на начало + приход − расход = остаток на конец.</p></div>
+  </section>
+</main>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const rub = value => `${Math.round(Number(value)||0).toLocaleString('ru-RU')} ₽`;
+  const amount = id => Math.max(0, Number($(id).value) || 0);
+  const today = new Date();
+  const localDate = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const dateRu = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}.${m}.${y}`; };
+  $('serviceDate').value = localDate; $('cashDate').value = localDate;
+  let toastTimer;
+  function toast(text){$('toast').textContent=text;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),1900)}
+  function makeExpenseRow(container,description='',value=''){
+    const row=document.createElement('div');row.className='expense-row';
+    row.innerHTML='<input class="amount" type="number" min="0" step="1" inputmode="numeric" placeholder="Сумма, ₽"><input class="description" type="text" placeholder="Например, расходные материалы"><button class="btn danger small remove" type="button" aria-label="Удалить расход">Удалить</button>';
+    row.querySelector('.amount').value=value;row.querySelector('.description').value=description;
+    row.querySelectorAll('input').forEach(el=>el.addEventListener('input',updateOrder));row.querySelector('.remove').onclick=()=>{row.remove();updateOrder()};$(container).append(row);updateOrder();
+  }
+  function addOrderExpense(description='', value=''){makeExpenseRow('expenseRows',description,value)}
+  function orderExpenses(){return [...document.querySelectorAll('#expenseRows .expense-row')].map(r=>({amount:Number(r.querySelector('.amount').value)||0,description:r.querySelector('.description').value.trim()})).filter(x=>x.amount||x.description)}
+  function updateOrder(){
+    const flush=$('isFlush').checked;document.querySelectorAll('.ordinary-only').forEach(x=>x.classList.toggle('hidden',flush));document.querySelectorAll('.flush-only').forEach(x=>x.classList.toggle('hidden',!flush));
+    const total=amount('total'), work=flush?total:amount('workAmount'), percent=Math.min(100,amount('masterPercent'));
+    const ordinaryExpenseItems=orderExpenses();
+    const flushExpenseItems=[...document.querySelectorAll('#flushExpenseRows .expense-row')].map(r=>({amount:Number(r.querySelector('.amount').value)||0,description:r.querySelector('.description').value.trim()})).filter(x=>x.amount||x.description);
+    const flushExtra=flushExpenseItems.reduce((s,x)=>s+x.amount,0);
+    const expenses=flush?Math.round(amount('filterCount'))*200+200+flushExtra:ordinaryExpenseItems.reduce((s,x)=>s+x.amount,0);
+    const salaryBase=flush?Math.max(0,total-expenses):work;
+    const salary=Math.round(salaryBase*(flush?50:percent)/100);
+    const parts=flush?0:Math.max(0,total-salary*2-expenses);
+    const clean=flush?total-expenses-salary:parts+work-salary;
+    $('partsProfit').value=flush?'0':Math.round(parts);
+    $('orderExpenseMetric').textContent=rub(expenses);$('salaryMetric').textContent=rub(salary);$('cleanMetric').textContent=rub(clean);
+    const lines=[`Дата: ${dateRu($('serviceDate').value)}`,`Марка авто: ${$('vehicle').value.trim()||'—'}`];
+    if($('customer').value.trim())lines.push($('customer').value.trim());
+    const works=$('works').value.trim();if(works)lines.push(...works.split('\n').map(s=>s.trim()).filter(Boolean));
+    lines.push(`Общая сумма: ${rub(total).replace(' ₽','')}`);
+    const salaryMark=$('salaryPaid').checked?' ✅':'';
+    const masterName=$('masterSelect').value==='custom'?$('masterCustom').value.trim():$('masterSelect').value;
+    if(flush){const count=Math.round(amount('filterCount')),filter=count*200;const extras=flushExpenseItems.map(x=>`${rub(x.amount).replace(' ₽','')} ${x.description||'расход'}`);const expenseDetails=[`фильтр ${count} шт. (${rub(filter)})`,`прочие расходы 200 ₽`,...extras].join(' + ');lines.push(`Расход: ${expenseDetails} = ${rub(expenses)}`);lines.push(`Зп ${masterName||'Мастер'}: ${rub(salary)}${salaryMark}`);lines.push(`Сервис чистыми: ${rub(clean)}`)}
+    else {const ex=ordinaryExpenseItems.filter(x=>x.amount||x.description);lines.push(`Расход: ${ex.length?ex.map(x=>`${rub(x.amount).replace(' ₽','')} ${x.description||'расход'}`).join('; '):'0'}`);lines.push(`Зп ${masterName||'Мастер'}: ${rub(salary)}${salaryMark}`);if(parts)lines.push(`Заработок с зч: ${rub(parts).replace(' ₽','')}`);lines.push(`Сервис чистыми: ${rub(clean)}`)}
+    lines.push(`Где деньги: ${$('payment').value}`);$('orderPreview').textContent=lines.join('\n');
+  }
+  function addCashRow(kind,description='',value=''){
+    const row=document.createElement('div');row.className=kind==='income'?'cash-row income-row':'cash-row cash-expense-row';
+    if(kind==='income')row.innerHTML='<input class="description" type="text" placeholder="Откуда приход (необязательно)"><input class="amount" type="number" min="0" step="1" inputmode="numeric" placeholder="Сумма, ₽"><button class="btn danger small remove" type="button">Удалить</button>';
+    else row.innerHTML='<input class="description" type="text" placeholder="Например, Авито"><input class="amount" type="number" min="0" step="1" inputmode="numeric" placeholder="Сумма, ₽"><button class="btn danger small remove" type="button">Удалить</button>';
+    row.querySelector('.description').value=description;row.querySelector('.amount').value=value;row.querySelectorAll('input').forEach(el=>el.addEventListener('input',updateCash));row.querySelector('.remove').onclick=()=>{row.remove();updateCash()};$(kind==='income'?'incomeRows':'cashExpenseRows').append(row);updateCash();
+  }
+  function getCashRows(selector){return [...document.querySelectorAll(selector)].map(r=>({description:r.querySelector('.description').value.trim(),amount:Number(r.querySelector('.amount').value)||0})).filter(x=>x.amount||x.description)}
+  function updateCash(){
+    const incomes=getCashRows('#incomeRows .income-row'),expenses=getCashRows('#cashExpenseRows .cash-expense-row');const inc=incomes.reduce((s,x)=>s+x.amount,0),exp=expenses.reduce((s,x)=>s+x.amount,0),opening=amount('openingBalance'),close=opening+inc-exp;
+    $('incomeTotal').textContent=rub(inc);$('cashExpenseTotal').textContent=rub(exp);$('closingBalance').textContent=rub(close);$('closingBalance').classList.toggle('red',close<0);$('closingBalance').classList.toggle('positive',close>=0);
+    const lines=[`Касса ${dateRu($('cashDate').value)}`, '', 'Расход'];if(expenses.length){expenses.forEach(x=>lines.push(`${rub(x.amount).replace(' ₽','')} ${x.description||'расход'}`));lines.push(`= ${rub(exp).replace(' ₽','')}`)}else lines.push('0');lines.push('', 'Приход');if(incomes.length){lines.push(incomes.map(x=>rub(x.amount).replace(' ₽','')).join('+'));lines.push(`= ${rub(inc).replace(' ₽','')}`)}else lines.push('0');lines.push('',`Приход-расход: ${rub(inc).replace(' ₽','')} - ${rub(exp).replace(' ₽','')} = ${rub(inc-exp)}`,`${rub(opening).replace(' ₽','')} + ${rub(inc-exp).replace(' ₽','')} = ${rub(close)}`);$('cashPreview').textContent=lines.join('\n');
+  }
+  async function copy(text){try{await navigator.clipboard.writeText(text)}catch(e){const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy');t.remove()}toast('Текст скопирован')}
+  document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));$('orderView').classList.toggle('hidden',btn.dataset.view!=='order');$('cashView').classList.toggle('hidden',btn.dataset.view!=='cash')});
+  $('isFlush').onchange=updateOrder;$('addExpense').onclick=()=>addOrderExpense();$('addFlushExpense').onclick=()=>addOrderExpenseForFlush();
+  function addOrderExpenseForFlush(description='',value=''){makeExpenseRow('flushExpenseRows',description,value)}
+  $('masterSelect').addEventListener('change',()=>{$('masterCustom').classList.toggle('hidden',$('masterSelect').value!=='custom');updateOrder()});$('masterCustom').addEventListener('input',updateOrder);
+  ['serviceDate','vehicle','customer','payment','works','total','workAmount','masterPercent','filterCount'].forEach(id=>$(id).addEventListener('input',updateOrder));$('salaryPaid').addEventListener('change',updateOrder);$('copyOrder').onclick=()=>copy($('orderPreview').textContent);
+  $('saveOrder').onclick=()=>{try{const arr=JSON.parse(localStorage.getItem('autoservice_orders')||'[]');arr.push({savedAt:new Date().toISOString(),text:$('orderPreview').textContent});localStorage.setItem('autoservice_orders',JSON.stringify(arr));toast('Заказ сохранён в этом браузере')}catch(e){toast('Не удалось сохранить')}};
+  $('clearOrder').onclick=()=>{if(!confirm('Очистить форму заказа?'))return;$('vehicle').value='';$('customer').value='';$('works').value='';$('total').value='';$('workAmount').value='';$('partsProfit').value='0';$('filterCount').value='0';$('isFlush').checked=false;$('salaryPaid').checked=false;$('masterSelect').value='Егор';$('masterCustom').value='';$('masterCustom').classList.add('hidden');$('flushExpenseRows').replaceChildren();$('expenseRows').replaceChildren();addOrderExpense();updateOrder()};
+  $('addIncome').onclick=()=>addCashRow('income');$('addCashExpense').onclick=()=>addCashRow('expense');['cashDate','openingBalance'].forEach(id=>$(id).addEventListener('input',updateCash));$('copyCash').onclick=()=>copy($('cashPreview').textContent);
+  $('saveCash').onclick=()=>{try{const arr=JSON.parse(localStorage.getItem('autoservice_cash')||'[]');arr.push({savedAt:new Date().toISOString(),text:$('cashPreview').textContent});localStorage.setItem('autoservice_cash',JSON.stringify(arr));toast('Касса сохранена в этом браузере')}catch(e){toast('Не удалось сохранить')}};
+  $('clearCash').onclick=()=>{if(!confirm('Очистить строки кассы?'))return;$('incomeRows').replaceChildren();$('cashExpenseRows').replaceChildren();updateCash()};
+  addOrderExpense();addCashRow('income');addCashRow('expense');updateOrder();updateCash();
+})();
+</script>
+</body>
+</html>
