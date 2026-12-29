@@ -80,7 +80,7 @@
     const salaryBase=flush?flushNet:work;
     const salary=flush?Math.round(flushNet/2):Math.round(salaryBase*percent/100);
     const parts=flush?0:Math.max(0,total-salary*2-expenses);
-    const clean=flush?salary:parts+work-salary;
+    const clean=flush?total-salary:parts+work-salary;
     $('partsProfit').value=flush?'0':Math.round(parts);
     $('orderExpenseMetric').textContent=rub(expenses);$('salaryMetric').textContent=rub(salary);$('cleanMetric').textContent=rub(clean);
     const lines=[`Дата: ${dateRu($('serviceDate').value)}`,`Марка авто: ${$('vehicle').value.trim()||'—'}`];
