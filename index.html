@@ -76,10 +76,11 @@
     const flushExpenseItems=[...document.querySelectorAll('#flushExpenseRows .expense-row')].map(r=>({amount:Number(r.querySelector('.amount').value)||0,description:r.querySelector('.description').value.trim()})).filter(x=>x.amount||x.description);
     const flushExtra=flushExpenseItems.reduce((s,x)=>s+x.amount,0);
     const expenses=flush?Math.round(amount('filterCount'))*200+200+flushExtra:ordinaryExpenseItems.reduce((s,x)=>s+x.amount,0);
-    const salaryBase=flush?Math.max(0,total-expenses):work;
-    const salary=Math.round(salaryBase*(flush?50:percent)/100);
+    const flushNet=Math.max(0,total-expenses);
+    const salaryBase=flush?flushNet:work;
+    const salary=flush?Math.round(flushNet/2):Math.round(salaryBase*percent/100);
     const parts=flush?0:Math.max(0,total-salary*2-expenses);
-    const clean=flush?total-expenses-salary:parts+work-salary;
+    const clean=flush?salary:parts+work-salary;
     $('partsProfit').value=flush?'0':Math.round(parts);
     $('orderExpenseMetric').textContent=rub(expenses);$('salaryMetric').textContent=rub(salary);$('cleanMetric').textContent=rub(clean);
     const lines=[`Дата: ${dateRu($('serviceDate').value)}`,`Марка авто: ${$('vehicle').value.trim()||'—'}`];
